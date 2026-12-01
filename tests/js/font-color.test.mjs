@@ -124,14 +124,14 @@ test('빌드에 플러그인이 없으면 설정을 그대로 넘긴다', () => 
   assert.equal(win.CKEDITOR.ClassicEditor.create(POST, c), c);
 });
 
-test('색 설정: 고정 목록(글자 10·배경 6), 직접 입력기·문서 색 칸 없음, 설정에 이미 있으면 그대로', () => {
+test('색 설정: 고정 목록(글자 10 = 5칸 2줄·배경 6 = 한 줄), 직접 입력기·문서 색 칸 없음, 설정에 이미 있으면 그대로', () => {
   const { win } = boot();
   const out = win.CKEDITOR.ClassicEditor.create(POST, cfgOf());
-  for (const [key, n] of [['fontColor', 10], ['fontBackgroundColor', 6]]) {
+  for (const [key, n, cols] of [['fontColor', 10, 5], ['fontBackgroundColor', 6, 6]]) {
     assert.equal(out[key].colors.length, n);
     assert.equal(out[key].colorPicker, false);
     assert.equal(out[key].documentColors, 0);
-    assert.equal(out[key].columns, 5);
+    assert.equal(out[key].columns, cols);
     for (const c of out[key].colors) assert.match(c.color, /^#[0-9a-f]{6}$/);
   }
   // 번역이 없으면 한국어 이름(G7Core.t 없음)
@@ -148,11 +148,20 @@ test('색 설정: 고정 목록(글자 10·배경 6), 직접 입력기·문서 �
 
 test('insertColorButtons: 기준 버튼이 없으면 끝에, 이미 있는 이름은 건너뛴다(입력은 바꾸지 않음)', () => {
   const { core } = boot();
+  const { insertColorButtons } = core.ns('font-color');
   const src = ['heading', 'link'];
-  assert.deepEqual(core.insertColorButtons(src), ['heading', 'link', 'fontColor', 'fontBackgroundColor']);
+  // vm 안에서 만든 배열이라 펼쳐서 비교한다
+  assert.deepEqual([...insertColorButtons(src)], ['heading', 'link', 'fontColor', 'fontBackgroundColor']);
   assert.deepEqual(src, ['heading', 'link']);
-  assert.deepEqual(core.insertColorButtons(['bold', 'fontBackgroundColor', 'italic']), ['bold', 'fontBackgroundColor', 'italic', 'fontColor']);
-  assert.deepEqual(core.insertColorButtons(['bold', 'italic', 'x']), ['bold', 'italic', 'fontColor', 'fontBackgroundColor', 'x']);
+  assert.deepEqual([...insertColorButtons(['bold', 'fontBackgroundColor', 'italic'])], ['bold', 'fontBackgroundColor', 'italic', 'fontColor']);
+  assert.deepEqual([...insertColorButtons(['bold', 'italic', 'x'])], ['bold', 'italic', 'fontColor', 'fontBackgroundColor', 'x']);
+});
+
+test('섹션 구조(1.6.0): 감싼 함수 안에만 이름을 둔다 — 전역 core 에 새 이름 없음, ns 로만', () => {
+  const { core } = boot();
+  assert.equal(core.insertColorButtons, undefined);
+  assert.equal(typeof core.ns('font-color').colorOptions, 'function');
+  assert.equal(core.ns('font-color').tables.font.length, 10);
 });
 
 /* ---- 대비(WCAG 상대 휘도) — 색 목록이 두 모드에서 읽히는지 ---- */
@@ -164,15 +173,17 @@ const ratio = (a, b) => { const x = lum(a); const y = lum(b); return (Math.max(x
 
 test('글자색 목록: 흰 배경·다크 배경(gray-800·900) 모두 대비 3:1 이상', () => {
   const { core } = boot();
-  for (const [hex] of core.fontColorTables.font) {
-    for (const bg of ['#ffffff', '#1f2937', '#111827']) assert.ok(ratio(hex, bg) >= 3, `${hex} on ${bg} = ${ratio(hex, bg).toFixed(2)}`);
+  // 다크 배경: 스테이징 실측 oklch(0.278 0.033 256.848) ≈ #1e2939(gray-800), 페이지 바탕 gray-900
+  for (const [hex] of core.ns('font-color').tables.font) {
+    for (const bg of ['#ffffff', '#1e2939', '#1f2937', '#111827'])assert.ok(ratio(hex, bg) >= 3, `${hex} on ${bg} = ${ratio(hex, bg).toFixed(2)}`);
   }
 });
 
 test('배경색 목록: 어두운 글자(라이트 본문·다크 보정 #1e293b)와 대비 7:1 이상', () => {
   const { core } = boot();
-  for (const [hex] of core.fontColorTables.background) {
-    for (const fg of ['#1e293b', '#1f2937']) assert.ok(ratio(hex, fg) >= 7, `${fg} on ${hex} = ${ratio(hex, fg).toFixed(2)}`);
+  // 라이트 본문 글자: 스테이징 실측 oklch(0.21 0.034 264.665) ≈ #101828(gray-900)
+  for (const [hex] of core.ns('font-color').tables.background) {
+    for (const fg of ['#1e293b', '#1f2937', '#101828'])assert.ok(ratio(hex, fg) >= 7, `${fg} on ${hex} = ${ratio(hex, fg).toFixed(2)}`);
   }
 });
 

@@ -56,7 +56,9 @@
       viewReadTime: asBool(s.view_readtime_enabled, false),
       // 글쓰기 도우미(1.7.0, 기본 꺼짐) — 켜짐 여부만 노출
       writeDraft: asBool(s.write_draft_enabled, false),
-      writeCount: asBool(s.write_count_enabled, false)
+      writeCount: asBool(s.write_count_enabled, false),
+      // 글자색·배경색(1.8.0, 기본 꺼짐) — 켜짐 여부만 노출, 추가 파일 없음(전역 72-font-color)
+      fontColor: asBool(s.fontcolor_enabled, false)
     };
   }
 
