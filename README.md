@@ -28,7 +28,8 @@ modifying the editor itself**:
    lightbox, collapsible `[접기]` sections and a reading-time line for the post body
    on the post detail screen.
 9. **Writing helpers** (1.7.0, each off by default) — draft autosave and restore in
-   the browser, and a character count under the post editor.
+   the browser, a character count under the post editor, and (1.8.0) text and
+   background color buttons in the post editor toolbar.
 
 For embeds, link cards, video and Markdown the stored content is just plain
 `<a href>` links and the original text; the conversion happens on the
@@ -58,17 +59,19 @@ admin and front page. On the visitor-facing page it scans each `.ck-content` blo
   endpoint with SSRF defenses and cached in a table).
 
 In the write screen it injects the *Upload video* button and a media-library strip
-above the editor using `element.ckeditorInstance`. For code formatting it adds the
-build's own Code / CodeBlock plugins to the post editor's config at creation time
-(by wrapping `ClassicEditor.create`), so `sirsoft-ckeditor5` stays untouched.
+above the editor using `element.ckeditorInstance`. For code formatting (and, since
+1.8.0, text and background colors) it adds the build's own plugins to the post
+editor's config at creation time (by wrapping `ClassicEditor.create`), so
+`sirsoft-ckeditor5` stays untouched.
 
 Post view (`dist/js/view.js`) and writing helpers (`dist/js/write.js`) are separate
 files. The global script adds one `<script>` for them only when one of their features
 is on and the screen needs it (a post body on a post detail page / the post editor on a
 user write or edit page for a signed-in user). With everything off, no extra file is
-requested. Only the six on/off switches of these features are exposed to the page
+requested. Only the on/off switches of these features are exposed to the page
 settings (`view_toc_enabled`, `view_lightbox_enabled`, `view_fold_enabled`,
-`view_readtime_enabled`, `write_draft_enabled`, `write_count_enabled`).
+`view_readtime_enabled`, `write_draft_enabled`, `write_count_enabled`, and since
+1.8.0 `fontcolor_enabled`, which needs no extra file).
 
 Turning a feature off in the settings makes the script skip that scan entirely.
 
@@ -96,8 +99,8 @@ Turning a feature off in the settings makes the script skip that scan entirely.
 cd /path/to/gnuboard7/plugins
 
 # a release tag (recommended)
-curl -L https://github.com/William1607cho/g7-ckeditor5-superpack/archive/refs/tags/v1.7.1.tar.gz | tar xz
-mv g7-ckeditor5-superpack-1.7.1 g7-ckeditor5-superpack
+curl -L https://github.com/William1607cho/g7-ckeditor5-superpack/archive/refs/tags/v1.8.0.tar.gz | tar xz
+mv g7-ckeditor5-superpack-1.8.0 g7-ckeditor5-superpack
 
 # ...or the latest main
 git clone https://github.com/William1607cho/g7-ckeditor5-superpack.git
@@ -155,7 +158,7 @@ button (an external video address, CKEditor *mediaEmbed*) is saved in the core's
 format, which this plugin does not process — it gets neither the YouTube
 thumbnail-first player nor the lazy connection above. Paste the link on its own line
 instead (the superpack embed). To hide the core button, turn off external video
-embedding in the admin **Body content** settings.
+embedding in the admin **Content** settings.
 
 **Settings:** master on/off · per-platform on/off · YouTube Shorts aspect ratio
 (9:16 / 1:1 / 4:5 / 16:9 — the URL alone cannot tell the real orientation, so
@@ -425,13 +428,14 @@ text when there is no such row. This works with most templates, but check yours.
 
 ### 9. Writing helpers (1.7.0)
 
-Two switches, all off by default. They apply to **the post body editor on the user
-write and edit screens** (`/board/<slug>/write`, `/board/<slug>/<id>/edit`) for
-signed-in users — not the comment box (`g7-comment-editor`) or admin screens. When
-at least one is on, the write screen of a signed-in user (the page's current user
+Three switches, all off by default. They apply to **the post body editor on the user
+write and edit screens** (`/board/<slug>/write`, `/board/<slug>/<id>/edit`) — not the
+comment box (`g7-comment-editor`) or admin screens. When draft autosave or the
+character count is on, the write screen of a signed-in user (the page's current user
 has a `uuid`) loads one extra small file (`dist/js/write.js`); with both off, nothing
-extra is requested. Only the two on/off values are exposed to the page settings;
-the draft limits below are fixed in the code.
+extra is requested. Text and background color needs no extra file. Only the on/off
+values are exposed to the page settings; the draft limits and the color lists below
+are fixed in the code.
 
 - **Draft autosave and restore** — the title and body are saved in this browser's
   `localStorage` 1.5 s after a change; reopening the form shows "a saved draft
@@ -447,6 +451,25 @@ the draft limits below are fixed in the code.
   CKEditor" badge that the editor shows on its bottom-right border while you type:
   when the editor has that badge, the line sits a little lower. The badge itself is
   left as it is (license notice).
+- **Text and background color** (1.8.0) — **Text color** and **Background color**
+  buttons right after the basic formatting buttons (after *Code* when code formatting
+  is on, otherwise after *Strikethrough*). They use the FontColor and
+  FontBackgroundColor plugins of the installed CKEditor 5 build; the
+  `sirsoft-ckeditor5` toolbar setting is not changed. If the editor already loads
+  both plugins (the `full` toolbar), nothing is added — no second plugin, button or
+  color list.
+  - Fixed lists, no free color picker and no "document colors" row: 10 text colors
+    (red `#dc2626`, dark orange `#cf5730`, orange `#d97757`, amber `#d97706`, green
+    `#16a34a`, teal `#0d9488`, blue `#0284c7`, purple `#8b5cf6`, pink `#db2777`, gray
+    `#6b7280`), each with at least 3:1 contrast on a white page and on the dark-mode
+    page; 6 light background colors (yellow, orange, pink, green, blue, gray), each
+    with at least 7:1 contrast against dark text. **Remove color** is in both lists.
+  - Saved as `<span style="color:…">` / `<span style="background-color:…">`.
+  - In dark mode, text inside a span with a background color is shown dark
+    (`#1e293b`), so light text never sits on a light fill. A color set on the text
+    itself still wins. This rule is always loaded, also when the switch is off.
+  - Turning the switch off removes only the buttons; colors in existing posts stay,
+    and editing such a post keeps them.
 
 ## Settings screen
 
@@ -471,8 +494,8 @@ last two have one switch per feature:
 - **Code formatting** — show the Code / Code block buttons on/off (on by default).
 - **Post view** — table of contents, image lightbox, collapsible sections, reading
   time (each off by default).
-- **Writing helpers** — draft autosave and restore, character count (each off by
-  default).
+- **Writing helpers** — draft autosave and restore, character count, text and
+  background color (each off by default).
 
 ## Known limitations
 
@@ -486,7 +509,13 @@ last two have one switch per feature:
 - **Videos from the core "Insert media" button (core 7.1.6) are left to the core.**
   They get no YouTube thumbnail-first player and no lazy connection. Paste the link
   on its own line instead, or turn off external video embedding in the admin
-  **Body content** settings to hide the core button (see *SNS embeds*).
+  **Content** settings to hide the core button (see *SNS embeds*).
+- **Pasted colors are kept, with or without the color buttons.** The editor keeps
+  inline styles of pasted text (its HTML support allows all styles), so text copied
+  from a web page, Word or Google Docs can bring its own color — for example black
+  text that is hard to read in dark mode. This is how the editor already behaves;
+  turning on the color buttons does not change it. With the buttons on, *Remove
+  color* in either list clears it from the selected text.
 - **Video upload ignores the board's "Use file attachments" setting.** Upload
   requests carry no board, so the upload endpoints (admin only) accept files on any
   write screen, including boards with attachments turned off.
@@ -524,7 +553,7 @@ Names are sorted with `LC_ALL=C`, and the number band says what a piece is:
 |---|---|---|
 | `00` | `00-head.js` | Opens the IIFE, `IDENTIFIER`, `logger` |
 | `01`–`09` | `01-settings`, `02-i18n`, `03-util`, `05-area`, `06-editors`, `06-registry`, `07-chunks`, `08-scheduler` | Core: settings (`readSettings`), `t`, shared helpers (`esc`, `authToken`, `warnOnce`, …), editing-area and post-editor / post-body checks, the section registry, lazy bundles and the scheduler with the shared visibility observer |
-| `10`–`79` | `10`/`11` Markdown, `20`/`21` SNS embeds, `30` link cards, `40`–`42` video, `50`/`51` image paste and upload guards, `60` editor style, `70` code formatting, `71` code copy | Feature sections. Ten numbers per feature; a one-digit step is a sub-file of the same feature |
+| `10`–`79` | `10`/`11` Markdown, `20`/`21` SNS embeds, `30` link cards, `40`–`42` video, `50`/`51` image paste and upload guards, `60` editor style, `70` code formatting, `71` code copy, `72` text and background color (1.8.0) | Feature sections. Ten numbers per feature; a one-digit step is a sub-file of the same feature |
 | `80`–`89` | — | Spare |
 | `90` | `90-boot.js` | Boot (`init`, handler registration, `window.__G7Ckeditor5Superpack`) |
 | `99` | `99-tail.js` | Closes the IIFE |
@@ -572,7 +601,7 @@ global script:
   `view-readtime` 110 → `view-toc` 120 → `view-lightbox` 130; editor pass
   `video-upload` 10 → `image-paste` 20 → `upload-guards` 30, then (write bundle)
   `write-draft` 40 → `write-count` 50; `editor-style` has `boot` and `editorEnd`;
-  `code-format` has `install`. A section that reads another section's result must use
+  `code-format` and `font-color` (1.8.0) have `install`. A section that reads another section's result must use
   a larger order.
 - **Lazy bundles (`07-chunks.js`).** `declareChunk({ name, phase, want(cfg), where() })`
   in the global script decides when to add `<script data-ck5sp-chunk>` (URL from the
@@ -589,7 +618,8 @@ global script:
   scan.
 - **Editor config hooks.** `core.editorConfig(fn(el, cfg) → cfg)` adds a hook to the
   `ClassicEditor.create` wrapper (code formatting is the first hook, the character
-  count's WordCount the second).
+  count's WordCount the second, text and background color the third — so the color
+  buttons can go right after the inline *Code* button).
 - **One post-editor check** (`05-area.js`). The post editor container is
   `div[id^="ckeditor5-"]` (sirsoft-ckeditor5 1.1) or the older `.ckeditor5-wrapper`,
   never inside the comment editor (`.g7ce-wrapper`). Every feature uses
@@ -646,7 +676,8 @@ global script:
   set `HAPPY_DOM_FROM=<folder with happy-dom installed>/package.json`; without it those tests are
   skipped and print why. The 1.7.0 tests (`core-chunks`, `view-*`, `write-*`) need no DOM: they
   load the built files in a `node:vm` context through `tests/js/harness.mjs` and test the pure
-  functions each piece puts in `core.ns(...)`. No network is used.
+  functions each piece puts in `core.ns(...)`. No network is used. `font-color.test.mjs` (1.8.0)
+  also checks the contrast of both color lists.
 - PHP unit tests in `tests/Unit` need no database (`tests/Feature` does).
 - `tests/` is not included in release archives.
 
@@ -744,12 +775,25 @@ global script:
   - **읽는 시간**: 본문 첫머리에 "약 N분"(한국어 1분 500자, 영어 200단어, 이미지 1장 6초).
   - 본문 판별: 템플릿이 본문(또는 그 조상)에 `data-g7-post-body` 속성이나 `g7-post-body` 클래스를 달면 그것을 씁니다.
     표식이 없으면 대부분의 템플릿에서 글 상세 주소의 "글 버튼 줄(`[data-g7-anchor="post-actions"]`) 앞 마지막 본문"으로 찾으니, 쓰는 템플릿에서 확인하세요.
-- **글쓰기 도우미**(1.7.0, 모두 기본 꺼짐) — 로그인한 사용자의 사용자 글쓰기·수정 화면 게시글 본문 에디터에만 적용됩니다(댓글 입력창·관리자 화면 제외).
-  방문자 화면 설정에는 켜짐 여부 2개(`write_draft_enabled`·`write_count_enabled`)만 싣고, 로그인한 사용자의 글쓰기 화면에서만
-  작은 파일(`dist/js/write.js`) 하나를 더 불러옵니다(둘 다 끄면 추가 요청 없음). 글 보기 4개도 켜짐 여부만 싣습니다.
+- **글쓰기 도우미**(1.7.0, 모두 기본 꺼짐) — 사용자 글쓰기·수정 화면의 게시글 본문 에디터에만 적용됩니다(댓글 입력창·관리자 화면 제외).
+  방문자 화면 설정에는 켜짐 여부(`write_draft_enabled`·`write_count_enabled`, 1.8.0 `fontcolor_enabled`)만 싣습니다.
+  임시 저장·글자 수 중 하나라도 켜면 로그인한 사용자의 글쓰기 화면에서만 작은 파일(`dist/js/write.js`) 하나를 더 불러옵니다(둘 다 끄면 추가 요청 없음).
+  글자색·배경색은 추가 파일이 없습니다. 글 보기 4개도 켜짐 여부만 싣습니다.
   - **임시 저장·복구**: 제목·본문을 이 브라우저에 저장하고 다시 열면 [복구]/[버리기]를 묻습니다. 등록하면 지워지고 7일 뒤 만료(글 하나 500KB, 최대 10개). 비밀글로 체크하면 저장하지 않고 남은 임시본도 지웁니다. 업로드 중에는 저장을 미룹니다(CKEditor Autosave 는 업로드 보호와 충돌해 쓰지 않음).
   - **글자 수 표시**: 에디터 아래에 "글자 N · 공백 제외 M"(빌드 내장 WordCount). 1.7.1 부터 편집 중 에디터 오른쪽 아래
     테두리에 뜨는 「Powered by CKEditor」 배지에 가리지 않습니다. 배지가 있는 에디터면 줄이 조금 아래에 놓입니다(배지는 라이선스 표시라 그대로 둡니다).
+  - **글자색·배경색**(1.8.0): 툴바의 기본 서식 버튼 뒤(코드 서식이 켜져 있으면 「코드」 뒤, 꺼져 있으면 「취소선」 뒤)에
+    「글자 색상」·「배경 색상」 버튼을 더합니다. 설치된 CKEditor 빌드의 FontColor·FontBackgroundColor 를 쓰고,
+    `sirsoft-ckeditor5` 의 툴바 설정은 바꾸지 않습니다. 에디터가 이미 두 플러그인을 싣는 설정(`full` 툴바)이면 아무것도 더하지 않습니다(중복 없음).
+    - 정해진 색만 고릅니다(직접 입력기·「문서에 쓰인 색」 줄 없음). 글자색 10개 — 빨강 `#dc2626`·진한 주황 `#cf5730`·주황 `#d97757`·호박색 `#d97706`·
+      초록 `#16a34a`·청록 `#0d9488`·파랑 `#0284c7`·보라 `#8b5cf6`·분홍 `#db2777`·회색 `#6b7280`(흰 바탕·다크 바탕 모두 대비 3:1 이상),
+      배경색 6개 — 노랑·주황·분홍·초록·파랑·회색의 밝은 색(어두운 글자와 대비 7:1 이상). 두 목록 모두 「색깔 제거」가 있습니다.
+    - `<span style="color:…">`·`<span style="background-color:…">` 로 저장됩니다.
+    - 다크 모드에서는 배경색을 칠한 글자를 어두운 글자(`#1e293b`)로 보여 줍니다(밝은 바탕 위 밝은 글자 방지). 글자에 직접 준 색이 있으면 그 색이 우선합니다.
+      이 보정은 설정과 관계없이 항상 적용됩니다.
+    - 끄면 버튼만 사라지고, 이미 작성한 글의 색은 보기·수정 화면 모두 그대로 남습니다.
+    - 붙여넣기: 웹 페이지·워드·구글 문서에서 붙여 넣은 글자의 색은 이 기능과 관계없이 원래부터 남습니다(에디터가 모든 style 을 허용).
+      다크 모드에서 검은 글자처럼 읽기 어려운 색이 올 수 있으니, 버튼을 켠 상태라면 「색깔 제거」로 지우세요.
 
 각 기능을 끄면 해당 처리를 완전히 건너뜁니다. `sirsoft-ckeditor5` 는 전혀 수정하지 않습니다.
 
@@ -764,7 +808,7 @@ global script:
 |---|---|---|
 | `00` | `00-head.js` | IIFE 열기, `IDENTIFIER`, `logger` |
 | `01`~`09` | `01-settings`, `02-i18n`, `03-util`, `05-area`, `06-editors`, `06-registry`, `07-chunks`, `08-scheduler` | 코어: 설정(`readSettings`), `t`, 공용 도우미(`esc`·`authToken`·`warnOnce` 등), 편집 영역·본문 에디터·글 본문 판정, 섹션 등록부, 지연 로드 묶음, 스케줄러와 공용 화면 진입 관찰자 |
-| `10`~`79` | `10`·`11` 마크다운, `20`·`21` SNS 임베드, `30` 링크 카드, `40`~`42` 동영상, `50`·`51` 이미지 붙여넣기·업로드 보호, `60` 에디터 스타일, `70` 코드 서식, `71` 코드 복사 | 기능 섹션. 기능마다 10 단위, 한 자리 차이는 같은 기능의 부속 파일 |
+| `10`~`79` | `10`·`11` 마크다운, `20`·`21` SNS 임베드, `30` 링크 카드, `40`~`42` 동영상, `50`·`51` 이미지 붙여넣기·업로드 보호, `60` 에디터 스타일, `70` 코드 서식, `71` 코드 복사, `72` 글자색·배경색(1.8.0) | 기능 섹션. 기능마다 10 단위, 한 자리 차이는 같은 기능의 부속 파일 |
 | `80`~`89` | — | 예비 |
 | `90` | `90-boot.js` | 부팅(`init`, 핸들러 등록, `window.__G7Ckeditor5Superpack`) |
 | `99` | `99-tail.js` | IIFE 닫기 |
@@ -797,8 +841,8 @@ global script:
 - 지금 순서: 방문자 `markdown` 10 → `code-copy` 20 → `video-render` 30 → `sns-embed` 40 → `link-card` 50,
   이어서(글 보기 묶음, `visitorEnd`) `view-fold` 100 → `view-readtime` 110 → `view-toc` 120 → `view-lightbox` 130.
   편집기 `video-upload` 10 → `image-paste` 20 → `upload-guards` 30, 이어서(글쓰기 묶음) `write-draft` 40 → `write-count` 50.
-  `editor-style`은 `boot`·`editorEnd`, `code-format`은 `install`을 씁니다. 다른 섹션의 결과를 읽는 섹션은 그보다 큰 순서 값을 씁니다.
-- 에디터 생성 설정 보강: `core.editorConfig(fn)`(코드 서식이 첫 항목, 글자 수의 WordCount 가 다음).
+  `editor-style`은 `boot`·`editorEnd`, `code-format`·`font-color`(1.8.0)는 `install`을 씁니다. 다른 섹션의 결과를 읽는 섹션은 그보다 큰 순서 값을 씁니다.
+- 에디터 생성 설정 보강: `core.editorConfig(fn)`(코드 서식이 첫 항목, 글자 수의 WordCount 가 다음, 글자색·배경색이 세 번째 — 그래서 색 버튼이 「코드」 바로 뒤에 들어갑니다).
 - 본문 에디터 판정은 코어 한 곳(`05-area.js`의 `isPostEditorEl`·`postEditorCss`·`postEditorContainers`)만 씁니다. 선택자를 다른 곳에 다시 적지 않습니다.
   (1.5.0~1.6.1 코드 서식·에디터 스타일은 `.ckeditor5-wrapper` 만 봐서 sirsoft-ckeditor5 1.1 에서 글쓰기 화면에 적용되지 않았습니다 — 1.7.0 에서 고침.)
   게시글 본문 에디터는 `div[id^="ckeditor5-"]`(sirsoft-ckeditor5 1.1) 또는 옛 `.ckeditor5-wrapper` 이고, 댓글 에디터는 제외합니다(`isPostEditorEl`).
@@ -839,6 +883,7 @@ global script:
   돌리며 DOM 으로 `happy-dom` 을 쓰는데, 이 저장소에는 설치하지 않으므로 `HAPPY_DOM_FROM=<happy-dom 이 설치된 폴더>/package.json`
   으로 알려 줍니다(없으면 사유를 출력하고 건너뜀). 1.7.0 시험(`core-chunks`, `view-*`, `write-*`)은 DOM 없이
   `tests/js/harness.mjs` 로 배포 파일을 `node:vm` 에서 읽어 각 조각의 순수 함수(`core.ns(...)`)를 시험합니다. 네트워크는 쓰지 않습니다.
+  `font-color.test.mjs`(1.8.0)는 두 색 목록의 대비도 확인합니다.
 - `tests/Unit` 의 PHP 시험은 DB 가 필요 없습니다(`tests/Feature` 는 필요).
 - `tests/` 는 릴리스 아카이브에 들어가지 않습니다.
 

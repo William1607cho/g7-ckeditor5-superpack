@@ -5,6 +5,54 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.8.0] - 2026-12-01
+
+### Added
+
+- **Text and background color buttons (off by default).** A new switch
+  `fontcolor_enabled` in the **Writing helpers** tab adds **Text color** and
+  **Background color** buttons to the post body editor on the user write and edit
+  screens (not the comment box, not admin screens). The buttons sit right after the
+  basic formatting buttons: after *Code* when code formatting is on, otherwise after
+  *Strikethrough*. They use the FontColor and FontBackgroundColor plugins of the
+  CKEditor 5 build already shipped with `sirsoft-ckeditor5`; no package is added and
+  the `sirsoft-ckeditor5` toolbar setting is not changed.
+  - Fixed color lists, no free color picker and no "document colors" row: 10 text
+    colors (including the site oranges `#d97757` and `#cf5730`), each with at least
+    3:1 contrast on the white page and on the dark-mode page, and 6 light background
+    colors with at least 7:1 contrast against dark text. *Remove color* is in both.
+  - If the editor already loads both plugins (the `full` toolbar), nothing is added:
+    no second plugin, button or color list.
+  - Only the on/off value is exposed to the page settings. No extra file is loaded.
+- **Dark mode: text on a background color stays dark.** In dark mode, text inside a
+  span with a background color is shown in a dark color (`#1e293b`), so light body
+  text never sits on a light fill. A color set on the text itself still wins. This
+  rule is always on, also for existing posts and when the switch is off.
+
+### Changed
+
+- README (English): the core admin settings group is now called **Content** (was
+  "Body content").
+
+### Notes
+
+- **Pasted colors.** The editor already keeps the inline styles of pasted text (its
+  HTML support allows all styles), so text pasted from a web page, Word or Google
+  Docs keeps its color with or without the new buttons. Measured on staging with the
+  switch off and on: the same colors were kept. With the buttons on, *Remove color*
+  clears them. Markdown conversion and image paste work the same with the switch on.
+- Turning the switch off removes only the buttons; colors in existing posts are kept
+  on the post page and in the editor.
+
+### Internal
+
+- New piece `resources/js/src/72-font-color.js` (1.6.0 section structure, wrapped,
+  shares only through `core.ns('font-color')`), registered through
+  `core.editorConfig` after code formatting and the character count.
+- `readSettings().fontColor`; the setting is declared in all eight places.
+- Tests: `tests/js/font-color.test.mjs` (16, including list contrast);
+  `SettingsConsistencyTest` counts the new exposed key.
+
 ## [1.7.1] - 2026-11-16
 
 ### Fixed
