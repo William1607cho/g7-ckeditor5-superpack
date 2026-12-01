@@ -39,6 +39,24 @@
         "count": {
             "label": "{all} characters · {nospace} without spaces"
         },
+        "color": {
+            "red": "Red",
+            "orange_dark": "Dark orange",
+            "orange": "Orange",
+            "amber": "Amber",
+            "green": "Green",
+            "teal": "Teal",
+            "sky": "Blue",
+            "purple": "Purple",
+            "pink": "Pink",
+            "gray": "Gray",
+            "bg_yellow": "Yellow",
+            "bg_orange": "Orange",
+            "bg_pink": "Pink",
+            "bg_green": "Green",
+            "bg_blue": "Blue",
+            "bg_gray": "Gray"
+        },
         "draft": {
             "found": "A saved draft exists ({time}).",
             "found_changed": "A saved draft exists ({time}). This post may have been edited elsewhere since then.",
@@ -244,13 +262,17 @@
             "write_count_enabled": {
                 "label": "Character count",
                 "hint": "Shows the character count (with and without spaces) under the post body editor. Not shown in the comment box."
+            },
+            "fontcolor_enabled": {
+                "label": "Text and background color",
+                "hint": "Adds text color and background color buttons after the basic formatting buttons of the post editor toolbar. Only a fixed set of colors readable in both light and dark mode can be picked, and text with a background color stays dark in dark mode. When off, only the buttons go away; colors in existing posts still display. Not shown in the comment box."
             }
         },
         "view": {
             "intro": "Applies to the post body on the post detail screen only (not pages, the original-post box of a reply, terms dialogs or comments). All off by default; when any is on, one small extra script file is loaded on post pages."
         },
         "write": {
-            "intro": "Applies to the post body editor on the user write and edit screens only (not the comment box or admin screens). All off by default; when any is on, one small extra script file is loaded on write screens."
+            "intro": "Applies to the post body editor on the user write and edit screens only (not the comment box or admin screens). All off by default; when draft autosave or the character count is on, one small extra script file is loaded on write screens (text and background color needs no extra file)."
         },
         "md": {
             "intro": "Text pasted from an AI assistant (ChatGPT, etc.) often keeps literal markdown marks like `##` or `**bold**` instead of real formatting. When this is on, those marks are turned into real formatting (headings, bold, lists, …) as the visitor views the post. The stored text is left untouched — conversion happens only at render time and never touches the editor.",

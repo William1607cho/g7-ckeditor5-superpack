@@ -48,6 +48,8 @@ use Plugins\G7\Ckeditor5\Superpack\Listeners\ImagePasteWebpConversionListener;
  *     코드는 지연 로드 파일 `dist/js/view.js` 에 있고, 켜진 기능이 있을 때만 불러온다.
  *  9. **글쓰기 도우미** (1.7.0, 기본 꺼짐) — 사용자 글쓰기·수정 화면의 본문 에디터에 임시 저장·복구와 글자 수.
  *     `dist/js/write.js`. 방문자 설정에는 켜짐 여부 2개만 싣고, 로그인 사용자의 글쓰기 화면에서만 불러온다.
+ *     (1.8.0, 기본 꺼짐) 같은 탭의 「글자색·배경색」 — 설치된 CKEditor 빌드의 FontColor·FontBackgroundColor 를
+ *     사용자 글쓰기·수정 화면의 본문 에디터 툴바에 더한다(전역 스크립트, 켜짐 여부 1개 노출, PHP 클래스 변경 없음).
  *  (1.7.0, 설정 없음) 유튜브는 썸네일+재생 버튼으로 먼저 보이고, 임베드·동영상은 화면에 들어올 때 연결한다.
  *  (1.7.0) 링크 프리뷰: 멀티캐스트 차단, 거절 주소는 10분 임시 캐시, 봇 챌린지 페이지 미저장, 문자셋 변환.
  *  (1.7.1, 설정 없음) 글자 수 줄이 CKEditor 「Powered by」 배지(편집 중 에디터 오른쪽 아래 테두리)에 가리지 않게
@@ -426,6 +428,11 @@ class Plugin extends AbstractPlugin
                 ['ko' => '글자 수 표시', 'en' => 'Character Count'],
                 ['ko' => '게시글 본문 에디터 아래에 글자 수(공백 포함·제외)를 보여 줍니다.', 'en' => 'Shows the character count (with and without spaces) under the post body editor.'],
             ),
+            'fontcolor_enabled' => $this->booleanSetting(
+                false,
+                ['ko' => '글자색·배경색', 'en' => 'Text and Background Color'],
+                ['ko' => '게시글 본문 에디터 툴바의 기본 서식 버튼 뒤에 글자색·배경색 버튼을 더합니다(라이트·다크 모드에서 모두 읽히는 정해진 색 목록). 끄면 버튼만 사라지고, 이미 작성한 글의 색은 그대로 보입니다.', 'en' => 'Adds text color and background color buttons after the basic formatting buttons of the post editor toolbar (a fixed list of colors readable in both light and dark mode). When off, only the buttons go away; colors in existing posts still display.'],
+            ),
         ];
     }
 
@@ -478,6 +485,7 @@ class Plugin extends AbstractPlugin
             'view_readtime_enabled' => false,
             'write_draft_enabled' => false,
             'write_count_enabled' => false,
+            'fontcolor_enabled' => false,
         ];
     }
 

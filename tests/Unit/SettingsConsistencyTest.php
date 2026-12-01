@@ -22,6 +22,9 @@ class SettingsConsistencyTest extends TestCase
 
     private const NEW_WRITE_KEYS = ['write_draft_enabled', 'write_count_enabled'];
 
+    /** 1.8.0 — 글쓰기 도우미 탭의 글자색·배경색(기본 꺼짐, 켜짐 여부만 노출) */
+    private const NEW_180_KEYS = ['fontcolor_enabled'];
+
     /** @return array<string, mixed> */
     private function json(string $rel): array
     {
@@ -54,7 +57,7 @@ class SettingsConsistencyTest extends TestCase
     public function test_new_features_are_off_by_default(): void
     {
         $config = (new Plugin)->getConfigValues();
-        foreach (array_merge(self::NEW_VIEW_KEYS, self::NEW_WRITE_KEYS) as $key) {
+        foreach (array_merge(self::NEW_VIEW_KEYS, self::NEW_WRITE_KEYS, self::NEW_180_KEYS) as $key) {
             $this->assertFalse($config[$key], $key);
         }
     }
@@ -63,15 +66,16 @@ class SettingsConsistencyTest extends TestCase
     {
         $front = $this->json('config/settings/defaults.json')['frontend_schema'];
         // 1.7.0 에 노출하는 새 키는 켜짐 여부 6개뿐(글 보기 4 + 글쓰기 도우미 2, 윌리엄 결정 F2)
-        foreach (array_merge(self::NEW_VIEW_KEYS, self::NEW_WRITE_KEYS) as $key) {
+        // 1.8.0 은 켜짐 여부 1개(fontcolor_enabled)를 더한다 — 색 목록 등 다른 값은 노출하지 않는다
+        foreach (array_merge(self::NEW_VIEW_KEYS, self::NEW_WRITE_KEYS, self::NEW_180_KEYS) as $key) {
             $this->assertTrue($front[$key]['expose'], $key);
         }
         // 1.6.1 의 비노출 4개는 그대로
         foreach (['linkcard_ttl_ok_days', 'linkcard_ttl_fail_hours', 'video_retention_days', 'imagepaste_webp_enabled'] as $key) {
             $this->assertFalse($front[$key]['expose'], $key);
         }
-        $this->assertSame(31 + 6, count(array_filter($front, fn ($v) => $v['expose'] === true)));
-        $this->assertSame(35 + 6, count($front));
+        $this->assertSame(31 + 6 + 1, count(array_filter($front, fn ($v) => $v['expose'] === true)));
+        $this->assertSame(35 + 6 + 1, count($front));
     }
 
     public function test_writing_helper_config_endpoint_is_gone(): void
@@ -88,7 +92,7 @@ class SettingsConsistencyTest extends TestCase
         $ko = $this->json('resources/lang/ko.json');
         $en = $this->json('resources/lang/en.json');
 
-        foreach (array_merge(self::NEW_VIEW_KEYS, self::NEW_WRITE_KEYS) as $key) {
+        foreach (array_merge(self::NEW_VIEW_KEYS, self::NEW_WRITE_KEYS, self::NEW_180_KEYS) as $key) {
             $this->assertStringContainsString('"name": "'.$key.'"', $layoutText, $key);
             foreach (['ko' => $ko, 'en' => $en] as $lang => $data) {
                 $this->assertNotNull($data['settings']['fields'][$key]['label'] ?? null, $lang.' label '.$key);

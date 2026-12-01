@@ -805,6 +805,20 @@
                                         ]
                                     }
                                 ]
+                            },
+                            {
+                                "type": "basic",
+                                "name": "Div",
+                                "props": { "className": "flex items-start gap-3" },
+                                "children": [
+                                    { "type": "basic", "name": "Input", "props": { "id": "fontcolor_enabled", "type": "checkbox", "name": "fontcolor_enabled", "className": "mt-1 h-4 w-4 rounded text-blue-600" } },
+                                    {
+                                        "type": "basic", "name": "Div", "children": [
+                                            { "type": "basic", "name": "Label", "props": { "htmlFor": "fontcolor_enabled", "className": "form-label" }, "text": "$t:g7-ckeditor5-superpack.settings.fields.fontcolor_enabled.label" },
+                                            { "type": "basic", "name": "P", "props": { "className": "form-hint" }, "text": "$t:g7-ckeditor5-superpack.settings.fields.fontcolor_enabled.hint" }
+                                        ]
+                                    }
+                                ]
                             }
                         ]
                     },
@@ -909,6 +923,7 @@
         "view_fold_enabled": { "type": "boolean", "default": false },
         "view_readtime_enabled": { "type": "boolean", "default": false },
         "write_draft_enabled": { "type": "boolean", "default": false },
-        "write_count_enabled": { "type": "boolean", "default": false }
+        "write_count_enabled": { "type": "boolean", "default": false },
+        "fontcolor_enabled": { "type": "boolean", "default": false }
     }
 }
